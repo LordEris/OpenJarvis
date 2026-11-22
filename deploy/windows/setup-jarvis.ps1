@@ -215,8 +215,15 @@ uv run --project "%SRC%" --no-dev $($extras -join ' ') jarvis %*
         Write-Ok "preset all-in-one installe"
     }
 
-    $model = (& $uvExe run --project $srcDir --no-dev @extras python -c `
-        "from openjarvis.core.config import detect_hardware, recommend_model; print(recommend_model(detect_hardware(), 'ollama') or '')" 2>$null)
+    # Meme regle que l'app de bureau : le deuxieme plus gros modele qui tient
+    # dans la RAM totale (16 Go -> 4b). `jarvis init` se base sur la memoire de
+    # la carte graphique et choisit le 2b sur une carte de 4 Go, trop faible.
+    $pick = "from openjarvis.core.config import detect_hardware; " +
+        "r = detect_hardware().ram_gb or 8; " +
+        "f = [t for t, n in (('qwen3.5:2b', 6), ('qwen3.5:4b', 8), " +
+        "('qwen3.5:9b', 12), ('qwen3.5:27b', 24), ('qwen3.5:35b', 32)) if r >= n]; " +
+        "print(f[-2] if len(f) > 1 else 'qwen3.5:2b')"
+    $model = (& $uvExe run --project $srcDir --no-dev @extras python -c $pick 2>$null)
     if (-not $model) { $model = 'qwen3.5:4b' }
     $model = "$model".Trim()
     if ($wroteConfig) {

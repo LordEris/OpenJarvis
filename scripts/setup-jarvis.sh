@@ -147,11 +147,18 @@ main() {
         ok "preset all-in-one installé"
     fi
 
-    # Modèle adapté à la RAM (2b / 4b / 9b / 27b).
+    # Modèle adapté à la RAM totale, avec la même règle que l'app de bureau :
+    # le deuxième plus gros modèle qui tient (16 Go -> 4b, 32 Go -> 9b). La
+    # règle de `jarvis init` se base sur la mémoire de la carte graphique et
+    # choisit le 2b sur une carte de 4 Go, trop faible pour les outils.
     local model
     model="$(OPENJARVIS_HOME="$home_dir" "$venv_dir/bin/python" - <<'PY' 2>/dev/null || true
-from openjarvis.core.config import detect_hardware, recommend_model
-print(recommend_model(detect_hardware(), "ollama") or "")
+from openjarvis.core.config import detect_hardware
+ram = detect_hardware().ram_gb or 8
+tiers = (("qwen3.5:2b", 6), ("qwen3.5:4b", 8), ("qwen3.5:9b", 12),
+         ("qwen3.5:27b", 24), ("qwen3.5:35b", 32))
+fits = [tag for tag, need in tiers if ram >= need]
+print(fits[-2] if len(fits) > 1 else "qwen3.5:2b")
 PY
 )"
     model="${model:-qwen3.5:4b}"
