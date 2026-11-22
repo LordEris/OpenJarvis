@@ -268,6 +268,9 @@ uv run --project "%SRC%" --no-dev $($extras -join ' ') jarvis %*
     # -- 7. App de bureau reliee a ce fork ---------------------------------
     # L'app cherche le code source via OPENJARVIS_ROOT.
     [Environment]::SetEnvironmentVariable('OPENJARVIS_ROOT', $srcDir, 'User')
+    # Windows refuse les liens symboliques sans le mode developpeur : Hugging Face
+    # copie alors les modeles de voix et l'annonce a chaque lancement. Sans gravite.
+    [Environment]::SetEnvironmentVariable('HF_HUB_DISABLE_SYMLINKS_WARNING', '1', 'User')
     $env:OPENJARVIS_ROOT = $srcDir
     $appInstalled = $false
     if ($env:JARVIS_NO_APP -ne '1') {

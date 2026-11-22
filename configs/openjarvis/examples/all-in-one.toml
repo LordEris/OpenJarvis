@@ -75,6 +75,10 @@ enabled = [
 default_backend = "sqlite"
 
 [security]
+# Profil recommandé par `jarvis doctor` pour un PC personnel : masque les secrets
+# et données personnelles dans les échanges, limite les rafales de requêtes et
+# garde le serveur en local (127.0.0.1). Aucun outil n'est bloqué.
+profile = "personal"
 # Seuls dossiers que file_read / file_write peuvent toucher (le reste du disque,
 # dont ~/.ssh et les mots de passe du navigateur, reste hors de portée).
 # Ajoute les tiens ici ; une liste vide [] retire toute restriction.
